@@ -1,0 +1,78 @@
+configure terminal
+
+ interface FastEthernet0/0
+  ip address 189.2.33.2 255.255.255.224
+  ip nat outside
+  ip virtual-reassembly in
+  duplex half
+ exit
+
+ interface FastEthernet1/0
+  ip address 192.168.1.6 255.255.255.240
+  ip nat inside
+  ip virtual-reassembly in
+  standby 1 ip 192.168.1.1
+  standby 2 ip 192.168.1.2
+  standby 2 priority 120
+  standby 2 preempt
+  duplex auto
+  speed auto
+ exit
+
+ interface FastEthernet1/1
+  no ip address
+  shutdown
+  duplex auto
+  speed auto
+ exit
+
+ interface FastEthernet2/0
+  no ip address
+  shutdown
+  duplex auto
+  speed auto
+ exit
+
+ interface FastEthernet2/1
+  no ip address
+  shutdown
+  duplex auto
+  speed auto
+ exit
+
+ interface FastEthernet3/0
+  no ip address
+  shutdown
+  duplex auto
+  speed auto
+ exit
+
+ interface FastEthernet3/1
+  no ip address
+  shutdown
+  duplex auto
+  speed auto
+ exit
+
+exit
+
+configure terminal
+ ip nat pool lan2 189.2.33.5 189.2.33.10 netmask 255.255.255.224
+ ip nat inside source list 1 pool lan2 overload
+ ip nat inside source static 10.0.1.10 189.2.33.3
+ exit
+
+configure terminal
+ ip route 0.0.0.0 0.0.0.0 189.2.33.1
+ ip route 10.0.0.0 255.255.255.0 192.168.1.5
+ ip route 10.0.1.0 255.255.255.0 192.168.1.5
+ ip route 172.16.0.0 255.255.255.0 192.168.1.5
+ ip route 192.168.0.0 255.255.255.0 192.168.1.5
+ exit
+
+configure terminal
+ access-list 1 permit 10.0.0.0 0.0.0.255
+ access-list 1 permit 10.0.1.0 0.0.0.255
+ access-list 1 permit 192.168.0.0 0.0.0.255
+ access-list 1 permit 172.16.0.0 0.0.0.255
+ exit
